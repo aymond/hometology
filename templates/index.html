@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hometology — Home Inventory</title>
+  <!-- Tailwind CSS via CDN (no Node.js / NPM required) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HTMX for server-driven interactivity -->
+  <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800">
+
+  <!-- Navigation bar -->
+  <nav class="bg-indigo-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <span class="text-xl font-bold tracking-tight">🏠 Hometology</span>
+      <span class="text-sm opacity-75">Tenant: <strong>{{.TenantID}}</strong></span>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Add Item Form -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-semibold mb-4 text-indigo-700">Add New Item</h2>
+      <form hx-post="/items"
+            hx-target="#item-list"
+            hx-swap="innerHTML"
+            hx-headers='{"X-Tenant-ID": "{{.TenantID}}"}'
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <div>
+          <label class="block text-sm font-medium mb-1" for="name">Item Name *</label>
+          <input id="name" name="name" type="text" required placeholder="e.g. Samsung TV"
+                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1" for="location">Location</label>
+          <select id="location" name="location"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">— select —</option>
+            {{range .Locations}}<option value="{{.Name}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1" for="category">Category</label>
+          <select id="category" name="category"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">— select —</option>
+            {{range .Categories}}<option value="{{.Name}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1" for="state">Condition</label>
+          <select id="state" name="state"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">— select —</option>
+            {{range .States}}<option value="{{.Name}}">{{.Name}}</option>{{end}}
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1" for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Optional notes…"
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+        </div>
+
+        <div class="sm:col-span-2 flex justify-end">
+          <button type="submit"
+                  class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2 rounded-lg text-sm transition">
+            Add Item
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Inventory List (loaded via HTMX on page load) -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-semibold mb-4 text-indigo-700">Inventory</h2>
+      <div id="item-list"
+           hx-get="/items"
+           hx-trigger="load"
+           hx-headers='{"X-Tenant-ID": "{{.TenantID}}"}'
+           class="min-h-[4rem] flex items-center justify-center text-slate-400 text-sm">
+        Loading…
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
