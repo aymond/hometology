@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hometology — Login</title>
+  <link rel="stylesheet" href="index.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="auth.js" defer></script>
+</head>
+<body class="centered-layout">
+  <div class="card auth-card">
+    <h1 class="nav-title text-center" style="margin-bottom: 1.5rem;">🏠 Hometology</h1>
+    
+    <div id="loginSection">
+      <h2 class="card-title text-center">Sign In</h2>
+      <form id="loginForm" class="form-group mb-4">
+        <input type="email" id="l_email" required placeholder="Email Address">
+        <input type="password" id="l_password" required placeholder="Password">
+        <button type="submit" class="mt-2 w-full">Log In</button>
+      </form>
+      <div class="text-center text-muted">
+        Don't have an account? <a href="#" id="showRegisterBtn">Register</a>
+      </div>
+    </div>
+
+    <div id="registerSection" style="display:none;">
+      <h2 class="card-title text-center">Create Account</h2>
+      <form id="registerForm" class="form-group mb-4">
+        <input type="text" id="r_firstName" required placeholder="First Name">
+        <input type="text" id="r_lastName" required placeholder="Last Name">
+        <input type="email" id="r_email" required placeholder="Email Address">
+        <input type="password" id="r_password" required placeholder="Password">
+        <button type="submit" class="mt-2 w-full">Sign Up</button>
+      </form>
+      <div class="text-center text-muted">
+        Already have an account? <a href="#" id="showLoginBtn">Log In</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

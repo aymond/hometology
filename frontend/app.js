@@ -1,46 +1,60 @@
 const API_URL = 'http://localhost:8080/api/v1';
-const TENANT_ID = 'default';
 
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('tenantDisplay').textContent = TENANT_ID;
-    fetchMetadata();
-    fetchItems();
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = 'auth.html';
+        return;
+    }
 
-    document.getElementById('addItemForm').addEventListener('submit', handleFormSubmit);
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('token');
+        window.location.href = 'auth.html';
+    });
+
+    fetchItems(token);
+    fetchPropertiesForDropdown(token);
+
+    document.getElementById('propertySelect').addEventListener('change', (e) => {
+        const propId = e.target.value;
+        if(propId) fetchLocationsForDropdown(token, propId);
+        else document.getElementById('locationSelect').disabled = true;
+    });
+
+    document.getElementById('addItemForm').addEventListener('submit', (e) => handleFormSubmit(e, token));
 });
 
-async function fetchMetadata() {
-    try {
-        const response = await fetch(`${API_URL}/metadata`, {
-            headers: { 'X-Tenant-ID': TENANT_ID }
-        });
-        const data = await response.json();
-        
-        populateSelect('location', data.locations);
-        populateSelect('category', data.categories);
-        populateSelect('state', data.states);
-    } catch (error) {
-        console.error('Error fetching metadata:', error);
-    }
-}
-
-function populateSelect(elementId, items) {
-    const select = document.getElementById(elementId);
-    if (!items) return;
-    items.forEach(item => {
-        const option = document.createElement('option');
-        option.value = item.name;
-        option.textContent = item.name;
-        select.appendChild(option);
+async function fetchPropertiesForDropdown(token) {
+    const res = await fetch(`${API_URL}/properties`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const props = await res.json();
+    const sel = document.getElementById('propertySelect');
+    props.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id; opt.textContent = p.name;
+        sel.appendChild(opt);
     });
 }
 
-async function fetchItems() {
+async function fetchLocationsForDropdown(token, propId) {
+    const res = await fetch(`${API_URL}/locations?propertyId=${propId}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const locs = await res.json();
+    const sel = document.getElementById('locationSelect');
+    sel.innerHTML = '<option value="">— Select Room —</option>';
+    sel.disabled = false;
+    locs.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id; opt.textContent = l.name;
+        sel.appendChild(opt);
+    });
+}
+
+async function fetchItems(token) {
     const itemList = document.getElementById('item-list');
     try {
         const response = await fetch(`${API_URL}/items`, {
-            headers: { 'X-Tenant-ID': TENANT_ID }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
+        if(response.status === 401) { window.location.href = 'auth.html'; return; }
         const items = await response.json();
         renderItems(items);
     } catch (error) {
@@ -54,68 +68,67 @@ function renderItems(items) {
     itemList.innerHTML = '';
     
     if (!items || items.length === 0) {
-        itemList.innerHTML = `<div class="empty-state">No items found. Add one above!</div>`;
+        itemList.innerHTML = `<div class="empty-state">No items found across your properties. Add one above!</div>`;
         return;
     }
 
     items.forEach(item => {
         const row = document.createElement('div');
         row.className = 'item-row';
-        
-        let badgesHTML = '';
-        if (item.category) badgesHTML += `<span class="badge cat-badge">${item.category}</span>`;
-        if (item.location) badgesHTML += `<span class="badge loc-badge">${item.location}</span>`;
-        if (item.state) badgesHTML += `<span class="badge st-badge">${item.state}</span>`;
-        if (!badgesHTML) badgesHTML = `<span class="badge empty-badge">Uncategorized</span>`;
-
         row.innerHTML = `
             <div class="item-info">
                 <div class="item-name">${item.name}</div>
                 <div class="item-notes">${item.notes || ''}</div>
             </div>
             <div class="item-badges">
-                ${badgesHTML}
+                <span class="badge" style="background:#e0e7ff; color:#4338ca;">Stored</span>
             </div>
         `;
         itemList.appendChild(row);
     });
 }
 
-async function handleFormSubmit(e) {
+async function handleFormSubmit(e, token) {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
     btn.textContent = 'Adding...';
     btn.disabled = true;
 
+    const locId = document.getElementById('locationSelect').value;
+    if(!locId) {
+        alert("Select a room first!");
+        btn.textContent = 'Store Item';
+        btn.disabled = false;
+        return;
+    }
+
     const reqData = {
         name: document.getElementById('name').value,
-        location: document.getElementById('location').value,
-        category: document.getElementById('category').value,
-        state: document.getElementById('state').value,
-        notes: document.getElementById('notes').value
+        notes: document.getElementById('notes').value,
+        locationId: locId
     };
 
     try {
         const response = await fetch(`${API_URL}/items`, {
             method: 'POST',
             headers: { 
-                'X-Tenant-ID': TENANT_ID,
+                'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(reqData)
         });
 
         if (response.ok) {
-            document.getElementById('addItemForm').reset();
-            await fetchItems();
+            document.getElementById('name').value = '';
+            document.getElementById('notes').value = '';
+            await fetchItems(token);
         } else {
-            alert('Failed to add item. Check console.');
-            console.error(await response.text());
+            alert('Failed to add item. Ensure property ownership.');
         }
     } catch (error) {
-        console.error('Error submitting form:', error);
+        console.error('Error:', error);
     } finally {
-        btn.textContent = 'Add Item';
+        btn.textContent = 'Store Item';
         btn.disabled = false;
     }
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/aymond/hometology/internal/auth"
 	"github.com/aymond/hometology/internal/db"
 	"github.com/aymond/hometology/internal/handlers"
 )
@@ -16,7 +17,7 @@ func enableCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Tenant-ID")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Tenant-ID")
 
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(http.StatusOK)
@@ -43,7 +44,7 @@ func main() {
 		}
 	}()
 
-	// Initialize schema and BaseOntology.
+	// Initialize schema capabilities.
 	if err := driver.InitSchema(context.Background()); err != nil {
 		log.Fatalf("schema initialization failed: %v", err)
 	}
@@ -52,18 +53,15 @@ func main() {
 
 	mux := http.NewServeMux()
 	
-	// API Endpoints
-	mux.HandleFunc("/api/v1/metadata", h.GetMetadata)
-	mux.HandleFunc("/api/v1/items", func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			h.ListItems(w, r)
-		case http.MethodPost:
-			h.CreateItem(w, r)
-		default:
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		}
-	})
+	// Public API Endpoints
+	mux.HandleFunc("/api/v1/auth/register", h.Register)
+	mux.HandleFunc("/api/v1/auth/login", h.Login)
+
+	// Protected Endpoints
+	mux.Handle("/api/v1/profile", auth.RequireAuth(http.HandlerFunc(h.GetProfile)))
+	mux.Handle("/api/v1/properties", auth.RequireAuth(http.HandlerFunc(h.Properties)))
+	mux.Handle("/api/v1/locations", auth.RequireAuth(http.HandlerFunc(h.Locations)))
+	mux.Handle("/api/v1/items", auth.RequireAuth(http.HandlerFunc(h.Items)))
 
 	srv := &http.Server{
 		Addr:         ":" + port,

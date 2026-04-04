@@ -43,39 +43,19 @@ func New(uri, user, password string) (*Driver, error) {
 	return &Driver{driver}, nil
 }
 
-// InitSchema creates constraints and seeds the BaseOntology nodes:
-// default Location, Category, and State nodes shared across the application.
+// InitSchema creates constraints for the domain objects.
 func (d *Driver) InitSchema(ctx context.Context) error {
 	session := d.NewSession(ctx, neo4j.SessionConfig{AccessMode: neo4j.AccessModeWrite})
 	defer session.Close(ctx)
 
 	statements := []string{
 		// Uniqueness constraints
-		"CREATE CONSTRAINT item_id IF NOT EXISTS FOR (i:Item) REQUIRE i.id IS UNIQUE",
+		"CREATE CONSTRAINT user_id IF NOT EXISTS FOR (u:User) REQUIRE u.id IS UNIQUE",
+		"CREATE CONSTRAINT user_email IF NOT EXISTS FOR (u:User) REQUIRE u.email IS UNIQUE",
+		"CREATE CONSTRAINT property_id IF NOT EXISTS FOR (p:Property) REQUIRE p.id IS UNIQUE",
 		"CREATE CONSTRAINT location_id IF NOT EXISTS FOR (l:Location) REQUIRE l.id IS UNIQUE",
-		"CREATE CONSTRAINT category_id IF NOT EXISTS FOR (c:Category) REQUIRE c.id IS UNIQUE",
-		"CREATE CONSTRAINT state_id IF NOT EXISTS FOR (s:State) REQUIRE s.id IS UNIQUE",
-
-		// BaseOntology: seed default Location nodes
-		`MERGE (l:Location {id: 'loc-living-room'})   ON CREATE SET l.name = 'Living Room'`,
-		`MERGE (l:Location {id: 'loc-bedroom'})        ON CREATE SET l.name = 'Bedroom'`,
-		`MERGE (l:Location {id: 'loc-kitchen'})        ON CREATE SET l.name = 'Kitchen'`,
-		`MERGE (l:Location {id: 'loc-garage'})         ON CREATE SET l.name = 'Garage'`,
-		`MERGE (l:Location {id: 'loc-office'})         ON CREATE SET l.name = 'Office'`,
-
-		// BaseOntology: seed default Category nodes
-		`MERGE (c:Category {id: 'cat-electronics'})   ON CREATE SET c.name = 'Electronics'`,
-		`MERGE (c:Category {id: 'cat-furniture'})     ON CREATE SET c.name = 'Furniture'`,
-		`MERGE (c:Category {id: 'cat-appliances'})    ON CREATE SET c.name = 'Appliances'`,
-		`MERGE (c:Category {id: 'cat-clothing'})      ON CREATE SET c.name = 'Clothing'`,
-		`MERGE (c:Category {id: 'cat-tools'})         ON CREATE SET c.name = 'Tools'`,
-
-		// BaseOntology: seed default State nodes
-		`MERGE (s:State {id: 'state-new'})      ON CREATE SET s.name = 'New'`,
-		`MERGE (s:State {id: 'state-good'})     ON CREATE SET s.name = 'Good'`,
-		`MERGE (s:State {id: 'state-fair'})     ON CREATE SET s.name = 'Fair'`,
-		`MERGE (s:State {id: 'state-poor'})     ON CREATE SET s.name = 'Poor'`,
-		`MERGE (s:State {id: 'state-broken'})   ON CREATE SET s.name = 'Broken'`,
+		"CREATE CONSTRAINT storage_id IF NOT EXISTS FOR (s:StorageUnit) REQUIRE s.id IS UNIQUE",
+		"CREATE CONSTRAINT item_id IF NOT EXISTS FOR (i:Item) REQUIRE i.id IS UNIQUE",
 	}
 
 	for _, stmt := range statements {
@@ -85,6 +65,6 @@ func (d *Driver) InitSchema(ctx context.Context) error {
 		}
 	}
 
-	log.Println("Neo4j schema and BaseOntology initialized")
+	log.Println("Neo4j schema boundaries initialized")
 	return nil
 }

@@ -1,30 +1,39 @@
 package models
 
-// Item represents a home inventory item belonging to a tenant.
-type Item struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	TenantID string `json:"tenantId"`
-	Location string `json:"location"`
-	Category string `json:"category"`
-	State    string `json:"state"`
-	Notes    string `json:"notes"`
+type User struct {
+	ID           string
+	Email        string
+	PasswordHash string
+	CreatedAt    string
 }
 
-// Location represents a physical location in the home.
+type Profile struct {
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+}
+
+type Property struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Address string `json:"address"`
+}
+
 type Location struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
-// Category represents a classification for an item.
-type Category struct {
+type StorageUnit struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+	Type string `json:"type"` // e.g., "shelf", "box"
 }
 
-// State represents the condition of an item.
-type State struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+// Item represents a physical object tracked in the inventory.
+type Item struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Notes string `json:"notes"`
+	// Additional computed properties from graph hierarchy
+	NestedPath string `json:"nestedPath,omitempty"`
 }
