@@ -2,16 +2,29 @@ package main
 
 import (
 	"context"
-	"html/template"
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/aymond/hometology/internal/db"
 	"github.com/aymond/hometology/internal/handlers"
 )
+
+// enableCORS adds CORS headers to the response
+func enableCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Tenant-ID")
+
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
 func main() {
 	neo4jURI := getEnv("NEO4J_URI", "bolt://localhost:7687")
@@ -35,21 +48,13 @@ func main() {
 		log.Fatalf("schema initialization failed: %v", err)
 	}
 
-	// Parse all templates.
-	tmpl, err := template.ParseGlob(filepath.Join("templates", "*.html"))
-	if err != nil {
-		log.Fatalf("cannot parse templates: %v", err)
-	}
-	// Also parse partials.
-	if _, err := tmpl.ParseGlob(filepath.Join("templates", "partials", "*.html")); err != nil {
-		log.Fatalf("cannot parse partial templates: %v", err)
-	}
-
-	h := handlers.New(driver, tmpl)
+	h := handlers.New(driver)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", h.Index)
-	mux.HandleFunc("/items", func(w http.ResponseWriter, r *http.Request) {
+	
+	// API Endpoints
+	mux.HandleFunc("/api/v1/metadata", h.GetMetadata)
+	mux.HandleFunc("/api/v1/items", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
 			h.ListItems(w, r)
@@ -62,13 +67,13 @@ func main() {
 
 	srv := &http.Server{
 		Addr:         ":" + port,
-		Handler:      mux,
+		Handler:      enableCORS(mux),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
 
-	log.Printf("Hometology listening on :%s", port)
+	log.Printf("Hometology API listening on :%s", port)
 	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("server error: %v", err)
 	}

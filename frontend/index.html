@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hometology — Home Inventory</title>
+  <link rel="stylesheet" href="index.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <nav>
+    <div class="nav-title">🏠 Hometology</div>
+    <div class="tenant-info">Tenant: <strong id="tenantDisplay">default</strong></div>
+  </nav>
+
+  <div class="container">
+    <section class="card">
+      <h2 class="card-title">Add New Item</h2>
+      <form id="addItemForm" class="form-grid">
+        <div class="form-group">
+          <label for="name">Item Name *</label>
+          <input id="name" name="name" type="text" required placeholder="e.g. Samsung TV" />
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <select id="location" name="location">
+            <option value="">— select —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="">— select —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="state">Condition</label>
+          <select id="state" name="state">
+            <option value="">— select —</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Optional notes…"></textarea>
+        </div>
+        <div class="form-group full-width form-actions">
+          <button type="submit" id="submitBtn">Add Item</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Inventory</h2>
+      <div id="item-list" class="items-list">
+        <div class="empty-state">Loading inventory...</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

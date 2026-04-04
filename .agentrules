@@ -1,0 +1,9 @@
+# Architecture and Project Rules
+
+These rules must be respected for all current and future work in this project:
+
+1. **No NodeJS**: Do not propose, initialize, or use any NodeJS-based technologies for either the frontend or backend.
+2. **Go-centric**: The backend relies on Go. Maintain Go standards.
+3. **Database**: Neo4j is the established database. Do not propose alternative database systems unless explicitly requested.
+
+*(Add any additional rules below as the project evolves)*

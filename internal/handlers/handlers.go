@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"html/template"
+	"encoding/json"
 	"log"
 	"net/http"
 	"time"
@@ -16,13 +16,12 @@ import (
 
 // Handler holds shared dependencies for all HTTP handlers.
 type Handler struct {
-	DB        *db.Driver
-	Templates *template.Template
+	DB *db.Driver
 }
 
-// New returns a Handler with parsed templates.
-func New(driver *db.Driver, tmpl *template.Template) *Handler {
-	return &Handler{DB: driver, Templates: tmpl}
+// New returns a Handler without templates.
+func New(driver *db.Driver) *Handler {
+	return &Handler{DB: driver}
 }
 
 // tenantID extracts the tenant identifier from the request.
@@ -38,14 +37,12 @@ func tenantID(r *http.Request) string {
 	return "default"
 }
 
-// Index renders the main inventory page.
-func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+// GetMetadata returns locations, categories, and states for form population.
+func (h *Handler) GetMetadata(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
-	tenant := tenantID(r)
 
 	locations, err := h.listLocations(r.Context())
 	if err != nil {
@@ -64,18 +61,16 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := map[string]any{
-		"TenantID":   tenant,
-		"Locations":  locations,
-		"Categories": categories,
-		"States":     states,
+		"locations":  locations,
+		"categories": categories,
+		"states":     states,
 	}
 
-	if err := h.Templates.ExecuteTemplate(w, "index.html", data); err != nil {
-		log.Printf("template error: %v", err)
-	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(data)
 }
 
-// ListItems is an HTMX endpoint that returns a partial HTML list of items for a tenant.
+// ListItems returns a JSON list of items for a tenant.
 func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 	tenant := tenantID(r)
 	items, err := h.fetchItems(r.Context(), tenant)
@@ -84,36 +79,41 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"TenantID": tenant,
-		"Items":    items,
-	}
-
-	if err := h.Templates.ExecuteTemplate(w, "items.html", data); err != nil {
-		log.Printf("template error: %v", err)
-	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(items)
 }
 
-// CreateItem handles POST /items to add a new inventory item for a tenant.
+// CreateItemReq represents the JSON body for creating an item.
+type CreateItemReq struct {
+	Name     string `json:"name"`
+	Location string `json:"location"`
+	Category string `json:"category"`
+	State    string `json:"state"`
+	Notes    string `json:"notes"`
+}
+
+// CreateItem handles POST /api/v1/items to add a new inventory item for a tenant.
 func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad request", http.StatusBadRequest)
+
+	var req CreateItemReq
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
 
 	tenant := tenantID(r)
 	item := models.Item{
 		ID:       uuid.NewString(),
-		Name:     r.FormValue("name"),
+		Name:     req.Name,
 		TenantID: tenant,
-		Location: r.FormValue("location"),
-		Category: r.FormValue("category"),
-		State:    r.FormValue("state"),
-		Notes:    r.FormValue("notes"),
+		Location: req.Location,
+		Category: req.Category,
+		State:    req.State,
+		Notes:    req.Notes,
 	}
 
 	if item.Name == "" {
@@ -127,8 +127,9 @@ func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// After creation, return the updated item list partial for HTMX to swap.
-	h.ListItems(w, r)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(item)
 }
 
 // ─── Neo4j helpers ────────────────────────────────────────────────────────────
