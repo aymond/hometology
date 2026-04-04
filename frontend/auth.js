@@ -1,7 +1,4 @@
-const API_URL = 'http://localhost:8080/api/v1';
-
 document.addEventListener('DOMContentLoaded', () => {
-    // If token exists, redirect
     if (localStorage.getItem('token')) {
         window.location.href = 'profile.html';
         return;
@@ -21,19 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('l_email').value;
-        const password = document.getElementById('l_password').value;
         const btn = e.target.querySelector('button');
         btn.disabled = true;
         
         try {
-            const res = await fetch(`${API_URL}/auth/login`, {
+            const data = await window.apiFetch('/auth/login', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
+                body: JSON.stringify({ 
+                    email: document.getElementById('l_email').value, 
+                    password: document.getElementById('l_password').value 
+                })
             });
-            if (!res.ok) throw new Error('Invalid credentials');
-            const data = await res.json();
             localStorage.setItem('token', data.token);
             window.location.href = 'profile.html';
         } catch (err) { 
@@ -44,20 +39,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const fName = document.getElementById('r_firstName').value;
-        const lName = document.getElementById('r_lastName').value;
-        const email = document.getElementById('r_email').value;
-        const password = document.getElementById('r_password').value;
         const btn = e.target.querySelector('button');
         btn.disabled = true;
         
         try {
-            const res = await fetch(`${API_URL}/auth/register`, {
+            await window.apiFetch('/auth/register', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, firstName: fName, lastName: lName })
+                body: JSON.stringify({ 
+                    email: document.getElementById('r_email').value, 
+                    password: document.getElementById('r_password').value, 
+                    firstName: document.getElementById('r_firstName').value, 
+                    lastName: document.getElementById('r_lastName').value 
+                })
             });
-            if (!res.ok) throw new Error('Registration failed, email may already exist');
             alert('Registered successfully! You can now log in.');
             document.getElementById('showLoginBtn').click();
         } catch (err) { 

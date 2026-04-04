@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hometology — Home Inventory</title>
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="index.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="app.js" defer></script>
+  <script src="common.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <nav>
     <div class="nav-title">🏠 Hometology</div>
-    <div class="tenant-info"><a href="profile.html" style="color:var(--text-main);">My Profile</a> | <a href="#" id="logoutBtn" style="color:var(--text-main);">Logout</a></div>
+    <div class="tenant-info"><a href="profile.html" style="color:var(--text-main);">My Profile</a> | <a href="reorganize.html" style="color:#d97706;font-weight:600;">Reorganize</a> | <a href="visualize.html" style="color:#10b981;font-weight:600;">Visualize</a> | <a href="#" id="logoutBtn" style="color:var(--text-main);">Logout</a></div>
   </nav>
 
   <div class="container">
@@ -25,10 +26,15 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Target Room (Location)</label>
+          <label>Target Room (Location) *</label>
           <select id="locationSelect" required disabled>
             <option value="">— Select Room —</option>
           </select>
+        </div>
+        <div class="form-group">
+          <label>Target Storage Unit</label>
+          <input type="text" id="storageInput" list="storageList" placeholder="— (Optional) Type Box/Shelf name —" disabled autocomplete="off" />
+          <datalist id="storageList"></datalist>
         </div>
         <div class="form-group">
           <label>Item Name *</label>
@@ -44,10 +50,10 @@
       </form>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">My Global Inventory</h2>
-      <div id="item-list" class="items-list">
-        <div class="empty-state">Loading inventory...</div>
+    <section class="card" style="margin-top: 1rem;">
+      <h2 class="card-title">Target Property Hierarchy</h2>
+      <div id="item-list" class="items-list" style="margin-top: 1rem;">
+        <div class="empty-state">Select a property above to load spatial graph...</div>
       </div>
     </section>
   </div>

@@ -32,6 +32,7 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: hometology
       PORT: "8080"
+      JWT_SECRET: super_secret_docker_key_12345
 
   web:
     image: nginx:alpine

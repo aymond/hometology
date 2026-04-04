@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <title>Hometology — Profile</title>
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="index.css?v=2">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="profile.js" defer></script>
+  <script src="common.js?v=2" defer></script>
+  <script src="profile.js?v=2" defer></script>
 </head>
 <body>
   <nav>
     <div class="nav-title">🏠 Hometology</div>
-    <div class="tenant-info"><a href="#" id="logoutBtn" style="color:var(--text-main);">Logout</a> | <a href="index.html">Inventory -></a></div>
+    <div class="tenant-info"><a href="index.html" style="color:var(--text-main);">Inventory</a> | <a href="reorganize.html" style="color:#d97706;font-weight:600;">Reorganize</a> | <a href="visualize.html" style="color:#10b981;font-weight:600;">Visualize</a> | <a href="#" id="logoutBtn" style="color:var(--text-main);">Logout</a></div>
   </nav>
 
   <div class="container top-margin">
@@ -45,6 +46,16 @@
 
       <div id="propertiesList" class="items-list">
         <!-- Will append properties here -->
+      </div>
+    </section>
+
+    <!-- Global Inventory Section -->
+    <section class="card">
+      <div class="flex-between mb-4">
+        <h2 class="card-title" style="margin:0;">My Global Inventory</h2>
+      </div>
+      <div id="item-list" class="items-list">
+         <div class="text-muted">Loading global inventory...</div>
       </div>
     </section>
 

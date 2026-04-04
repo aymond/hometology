@@ -34,6 +34,7 @@ type Item struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Notes string `json:"notes"`
+	Status string `json:"status,omitempty"`
 	// Additional computed properties from graph hierarchy
 	NestedPath string `json:"nestedPath,omitempty"`
 }

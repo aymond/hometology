@@ -11,7 +11,14 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var jwtSecret = []byte("super-secret-change-in-production")
+var jwtSecret []byte
+
+func Init(secret string) {
+	if secret == "" {
+		secret = "fallback-secret-for-local-development"
+	}
+	jwtSecret = []byte(secret)
+}
 
 type contextKey string
 const UserIDKey contextKey = "userID"

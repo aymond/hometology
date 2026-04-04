@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hometology — Reorganize</title>
+  <link rel="stylesheet" href="index.css?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js?v=2" defer></script>
+  <script src="reorganize.js?v=2" defer></script>
+</head>
+<body>
+  <nav>
+    <div class="nav-title">🏠 Hometology</div>
+    <div class="tenant-info"><a href="profile.html" style="color:var(--text-main);">My Profile</a> | <a href="index.html" style="color:var(--text-main);">Inventory</a> | <a href="visualize.html" style="color:#10b981;font-weight:600;">Visualize</a> | <a href="#" id="logoutBtn" style="color:var(--text-main);">Logout</a></div>
+  </nav>
+
+  <div class="container">
+    <section class="card" style="margin-top: 1rem;">
+      <h2 class="card-title">Select Target Property</h2>
+      <select id="propertySelect" class="form-group" style="width:100%; border:1px solid #ccc; padding:0.5rem; border-radius:4px;" required>
+        <option value="">— Select Property Base —</option>
+      </select>
+    </section>
+
+    <section class="card" style="margin-top: 1rem;">
+      <div class="flex-between mb-4">
+        <h2 class="card-title" style="margin:0;">Interactive Reorganization Map</h2>
+        <span class="text-muted" style="font-size:0.85rem;">Select items below to expose bulk actions</span>
+      </div>
+      <div id="item-list" class="items-list">
+        <div class="empty-state">Select a property above to load spatial graph...</div>
+      </div>
+    </section>
+
+    <!-- Sticky Bulk Action Bar -->
+    <div id="bulkActionBar" style="display:none; position:fixed; bottom:0; left:0; right:0; background:white; padding:1rem 2rem; border-top:1px solid #e2e8f0; box-shadow:0 -4px 6px -1px rgba(0,0,0,0.1); z-index:50;">
+        <div style="max-width:800px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <strong id="selectedCount" style="color:var(--primary);">0</strong> items selected
+            </div>
+            <div style="display:flex; gap:1rem; align-items:center;">
+                <!-- Move Form Elements (Hidden until Move is clicked) -->
+                <div id="moveTools" style="display:none; gap:0.5rem; align-items:center;">
+                    <select id="moveLocation" style="padding:0.4rem; border-radius:4px; border:1px solid #ccc;"><option value="">— Room —</option></select>
+                    <input type="text" id="moveStorage" list="moveStorageList" placeholder="(Opt) Box" style="padding:0.4rem; border-radius:4px; border:1px solid #ccc; width:100px;">
+                    <datalist id="moveStorageList"></datalist>
+                    <button id="confirmMoveBtn" style="padding:0.4rem 1rem; background:var(--primary); color:#ffffff;">Confirm Move</button>
+                    <button id="cancelMoveBtn" class="btn-outline" style="padding:0.4rem 1rem;">Cancel</button>
+                </div>
+                
+                <div id="primaryTools" style="display:flex; gap:1rem;">
+                    <button id="initMoveBtn" style="background:var(--primary); color:#ffffff;">🚚 Bulk Move</button>
+                    <button id="bulkSellBtn" style="background:#f59e0b; border:none; color:#ffffff;">💰 Mark for Sale</button>
+                    <button id="bulkDeleteBtn" style="background:#ef4444; border:none; color:#ffffff;">🗑️ Delete / Trash</button>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</body>
+</html>
