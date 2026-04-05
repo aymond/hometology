@@ -240,6 +240,17 @@ button:disabled {
   gap: 0.25rem;
 }
 
+/* Drag and Drop Helpers */
+.drop-zone {
+  transition: background 0.1s ease, border 0.1s ease, box-shadow 0.1s ease;
+}
+
+.drop-zone.drag-over {
+  border: 2px dashed var(--primary) !important;
+  background: var(--grad-start) !important;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+}
+
 .item-name {
   font-weight: 600;
   font-size: 1.1rem;

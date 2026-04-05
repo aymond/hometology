@@ -86,8 +86,12 @@ async function populateReorganizeTree(propId) {
             roomDiv.style.borderRadius = '8px'; roomDiv.style.background = '#f9fafb';
             roomDiv.style.borderLeft = '4px solid #3b82f6';
             
-            roomDiv.innerHTML = `<h3 style="margin:0; font-size:1.1rem; color:#1e293b;">🚪 ${loc.name}</h3>
-                                 <div id="room_contents_${loc.id}" style="margin-left:1.5rem; margin-top:0.75rem; display:flex; flex-direction:column; gap:0.5rem;"></div>`;
+            roomDiv.className = 'drop-zone';
+            roomDiv.setAttribute('ondragover', 'handleDragOver(event)');
+            roomDiv.setAttribute('ondragleave', 'handleDragLeave(event)');
+            roomDiv.setAttribute('ondrop', `handleDrop(event, '${loc.id}')`);
+            roomDiv.innerHTML = `<h3 style="margin:0; font-size:1.1rem; color:#1e293b; pointer-events:none;">🚪 ${loc.name} <span class="text-muted" style="font-size:0.75rem; font-weight:normal; margin-left:1rem;">(Drop Zone)</span></h3>
+                                 <div id="room_contents_${loc.id}" style="margin-left:1.5rem; margin-top:0.75rem; display:flex; flex-direction:column; gap:0.5rem; pointer-events:none;"></div>`;
             treeContainer.appendChild(roomDiv);
 
             const contentsDiv = document.getElementById(`room_contents_${loc.id}`);
@@ -101,11 +105,14 @@ async function populateReorganizeTree(propId) {
                 boxes.forEach(box => {
                     const boxDiv = document.createElement('div');
                     boxDiv.style.background = 'white'; boxDiv.style.border = '1px dashed #cbd5e1';
-                    boxDiv.style.padding = '0.75rem'; boxDiv.style.borderRadius = '6px';
+                    boxDiv.className = 'drop-zone';
+                    boxDiv.setAttribute('ondragover', 'handleDragOver(event)');
+                    boxDiv.setAttribute('ondragleave', 'handleDragLeave(event)');
+                    boxDiv.setAttribute('ondrop', `handleDrop(event, '${box.id}')`);
                     
-                    let boxHTML = `<div class="flex-between">
+                    let boxHTML = `<div class="flex-between" style="pointer-events:none;">
                         <span style="font-weight:600; color:#334155;">🧰 ${box.name} <span class="text-muted" style="font-size:0.75rem;font-weight:normal;">(${box.type})</span></span>
-                        <button onclick="deconstructBox('${box.id}')" class="btn-outline" style="border:none; color:#ef4444; padding:0 0.5rem; cursor:pointer;" title="Destroy Box Structure">Deconstruct</button>
+                        <button onclick="deconstructBox('${box.id}')" class="btn-outline" style="pointer-events:auto; border:none; color:#ef4444; padding:0 0.5rem; cursor:pointer;" title="Destroy Box Structure">Deconstruct</button>
                     </div>`;
 
                     const boxItems = items.filter(i => i.nestedPath === box.name);
@@ -127,7 +134,7 @@ async function populateReorganizeTree(propId) {
 
 function buildCheckboxRow(i) {
     const saleBadge = i.status === 'FOR_SALE' ? '<span class="badge" style="background:#fef3c7; color:#d97706; margin-left:0.5rem; font-size:0.65rem;">🏷️ FOR SALE</span>' : '';
-    return `<label style="display:flex; align-items:center; gap:0.5rem; background:var(--input-bg); border:1px solid var(--border-color); padding:0.5rem 0.75rem; border-radius:6px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.05); color:var(--text-main);">
+    return `<label draggable="true" ondragstart="handleDragStart(event, '${i.id}')" style="display:flex; align-items:center; gap:0.5rem; background:var(--input-bg); border:1px solid var(--border-color); padding:0.5rem 0.75rem; border-radius:6px; cursor:grab; box-shadow:0 1px 2px rgba(0,0,0,0.05); color:var(--text-main); position:relative; pointer-events:auto;">
         <input type="checkbox" onchange="toggleItem('${i.id}', this.checked)" style="width:1.2rem; height:1.2rem;">
         <div style="flex:1;">📦 <strong>${i.name}</strong> <span class="text-muted" style="font-size:0.8rem">- ${i.notes}</span> ${saleBadge}</div>
     </label>`;
@@ -149,6 +156,52 @@ function updateBulkBar() {
         hideMoveTools();
     }
 }
+
+// --- Drag & Drop Operations ---
+window.handleDragStart = function(e, id) {
+    let payload = [id];
+    // If the physically dragged item is specifically inside the selected box map, bind all selected!
+    if(selectedItems.has(id)) {
+        payload = Array.from(selectedItems);
+    }
+    e.dataTransfer.setData('application/json', JSON.stringify({ itemIds: payload }));
+    // Provide a neat drag visual natively 
+    e.dataTransfer.effectAllowed = 'move';
+};
+
+window.handleDragOver = function(e) {
+    e.preventDefault(); // Must be called universally enabling Drop
+    e.currentTarget.classList.add('drag-over');
+    e.dataTransfer.dropEffect = 'move';
+};
+
+window.handleDragLeave = function(e) {
+    if(e.currentTarget && !e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('drag-over');
+    }
+};
+
+window.handleDrop = async function(e, targetId) {
+    e.preventDefault();
+    e.stopPropagation(); // Required protecting Bubbling overlaps Drop Events destroying Box limits
+    e.currentTarget.classList.remove('drag-over');
+
+    const rawData = e.dataTransfer.getData('application/json');
+    if(!rawData) return;
+    
+    try {
+        const parsed = JSON.parse(rawData);
+        if(!parsed.itemIds || parsed.itemIds.length === 0) return;
+        
+        await window.apiFetch('/items/bulk-move', {
+             method: 'PUT',
+             body: JSON.stringify({ targetId: targetId, itemIds: parsed.itemIds })
+        });
+        
+        selectedItems.clear(); // Drop executed correctly, clear selection checklist gracefully
+        populateReorganizeTree(currentPropId);
+    } catch(err) { alert('System Move Error: ' + err.message); }
+};
 
 window.deconstructBox = async function(id) {
     if(!confirm('Deconstruct this storage unit permanently? (Must be empty)')) return;
